@@ -24,13 +24,19 @@ final class ThemeUrlsOnShadowHostTest extends TestCase
 
     private ?ThemeAssignment $previousAssignment = null;
 
+    /** ShadowHosts' coroutine-local entry; only it is cleared and put back. */
+    private const SHADOW_HOST_KEY = 'semitexa.shadow_host';
+
+    private mixed $previousShadowHost = null;
+
     protected function setUp(): void
     {
         $this->previousSecret = getenv('APP_SECRET');
         putenv('APP_SECRET=theme-shadow-test-secret-0123456789abcdef');
         $this->previousAssignment = ThemeContextStore::getOrNull();
         ShadowAssetPaths::reset();
-        CoroutineLocal::resetCliStore();
+        $this->previousShadowHost = CoroutineLocal::get(self::SHADOW_HOST_KEY);
+        CoroutineLocal::set(self::SHADOW_HOST_KEY, null);
         ThemeContextStore::set(new ThemeAssignment(
             theme: 'theme-sky',
             skin: 'default',
@@ -44,7 +50,7 @@ final class ThemeUrlsOnShadowHostTest extends TestCase
 
     protected function tearDown(): void
     {
-        CoroutineLocal::resetCliStore();
+        CoroutineLocal::set(self::SHADOW_HOST_KEY, $this->previousShadowHost);
         ThemeContextStore::reset();
         if ($this->previousAssignment !== null) {
             ThemeContextStore::set($this->previousAssignment);
