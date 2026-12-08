@@ -40,7 +40,7 @@
         "semitexa": {
             "floors": {
                 "semitexa/core": "2026.10.29.1052",
-                "semitexa/ssr": "2026.11.03.0259"
+                "semitexa/ssr": "next"
             }
         }
     }

@@ -6,6 +6,7 @@ namespace Semitexa\Theme\Application\Service\Twig;
 
 use Semitexa\Locale\Context\LocaleContextStore;
 use Semitexa\Ssr\Attribute\AsTwigExtension;
+use Semitexa\Ssr\Application\Service\Asset\ShadowAssetPaths;
 use Semitexa\Ssr\Application\Service\Extension\TwigExtensionRegistry;
 use Semitexa\Tenancy\Context\TenantContextStore;
 use Semitexa\Theme\Domain\Model\ThemeAssignment;
@@ -32,6 +33,9 @@ use Semitexa\Theme\Application\Service\Runtime\ThemeResolverBootstrap;
  *
  * All functions are safe to call before the listener fires: they return
  * the documented defaults instead of throwing.
+ *
+ * On a shadow host the URLs are semitexa/ssr's neutral `/_/<id>/...`
+ * ({@see ShadowAssetPaths}): `/assets/skins/...` names the framework's skins.
  */
 #[AsTwigExtension]
 final class ThemeTwigExtension
@@ -57,12 +61,12 @@ final class ThemeTwigExtension
 
     public function skinCss(): string
     {
-        return $this->current()->skinCssUrl;
+        return self::onThisHost($this->current()->skinCssUrl);
     }
 
     public function asset(string $relative): string
     {
-        return $this->current()->assetBasePath . ltrim($relative, '/');
+        return self::onThisHost($this->current()->assetBasePath . ltrim($relative, '/'));
     }
 
     /** @return array<string, mixed> */
@@ -75,9 +79,19 @@ final class ThemeTwigExtension
             'layout_namespace' => $a->layoutNamespace,
             'matched_rule_label' => $a->matchedRuleLabel,
             'matched_rule_idx' => $a->matchedRuleIdx,
-            'skin_css_url' => $a->skinCssUrl,
-            'asset_base_path' => $a->assetBasePath,
+            'skin_css_url' => self::onThisHost($a->skinCssUrl),
+            'asset_base_path' => self::onThisHost($a->assetBasePath),
         ];
+    }
+
+    /** A module path `/assets/<module>/<rest>` as the running request's host links it. */
+    private static function onThisHost(string $url): string
+    {
+        if (!ShadowAssetPaths::active() || preg_match('#^/assets/([^/?\#]+)/(.*)$#s', $url, $m) !== 1) {
+            return $url;
+        }
+
+        return ShadowAssetPaths::url($m[1], $m[2]);
     }
 
     /**
@@ -107,9 +121,7 @@ final class ThemeTwigExtension
 
     private function peekTenant(): ?string
     {
-        if (! class_exists(TenantContextStore::class, false)) {
-            return null;
-        }
+        // semitexa/tenancy is required: no class_exists() needed to reach it.
         $ctx = TenantContextStore::shared()->tryGet();
         if ($ctx === null || ! method_exists($ctx, 'getTenantId')) {
             return null;
