@@ -14,7 +14,7 @@
     "require": {
         "php": "^8.4",
         "semitexa/core": ">=2026.12.08.0801 || dev-master",
-        "semitexa/ssr": ">=2026.11.03.0259 || dev-master",
+        "semitexa/ssr": ">=2026.12.09.0110 || dev-master",
         "semitexa/locale": "*",
         "semitexa/tenancy": "*"
     },
@@ -40,7 +40,7 @@
         "semitexa": {
             "floors": {
                 "semitexa/core": "2026.12.08.0801",
-                "semitexa/ssr": "next"
+                "semitexa/ssr": "2026.12.09.0110"
             }
         }
     }
