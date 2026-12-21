@@ -171,6 +171,17 @@
   <body>
     <div class="shell">
       <article class="card">
+        {# A visitor's page: the handler passes homeHref outside APP_DEBUG. No badge and
+           no request table: those are the developer's, in the branch below. #}
+        {% if homeHref|default('') is not empty %}
+        <section class="hero">
+          <h1 class="headline">{{ headline|default('Something went wrong') }}</h1>
+          <p class="summary">{{ summary|default('We could not show this page.') }}</p>
+        </section>
+        <section class="panel">
+          <a href="{{ homeHref }}">{{ homeLabel|default('Go to the home page') }}</a>
+        </section>
+        {% else %}
         <section class="hero">
           <div class="eyebrow">{{ eyebrow|default('Semitexa SSR') }}</div>
           <h1 class="headline">{{ headline|default('Something went wrong.') }}</h1>
@@ -207,6 +218,7 @@
             </div>
           </div>
         </section>
+        {% endif %}
       </article>
     </div>
     {{ asset_body() }}
